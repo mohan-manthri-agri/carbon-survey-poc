@@ -1,0 +1,26 @@
+name: rubber_carbon_form
+description: Example Flutter app rendering the rubber smallholder carbon footprint form from a declarative JSON schema. Uses clean architecture and flutter_bloc.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^8.1.5
+  equatable: ^2.0.5
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/forms/
+    - assets/locales/

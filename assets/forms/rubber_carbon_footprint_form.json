@@ -1,0 +1,2956 @@
+{
+  "schema_version": "3.1.0",
+  "form_id": "rubber_smallholder_carbon_footprint_survey",
+  "title": "Rubber Smallholder Carbon Footprint Survey",
+  "description": "Survey capturing cultivation, inputs, energy, land-use change and transport data for smallholder rubber carbon footprint calculation.",
+  "i18n": {
+    "default_locale": "en",
+    "supported_locales": [
+      "en",
+      "id",
+      "vi",
+      "th",
+      "fr"
+    ],
+    "translation_bundle_path": "locales/{form_id}.{locale}.json",
+    "fallback_locale": "en",
+    "translatable_properties": [
+      "title",
+      "description",
+      "question",
+      "label",
+      "hint",
+      "placeholder"
+    ],
+    "untranslatable_properties": [
+      "unit",
+      "unit_options",
+      "format",
+      "options_source"
+    ],
+    "key_convention": "Dot path of stable IDs.\n  Question text: '{question_id}.question', '{question_id}.hint'.\n  Answer labels: '{question_id}.answer_choices.{answer_id}.label'.\n  Sub-question text (inside a checkbox option): '{parent_id}.answer_choices.{option_id}.sub_questions.{sub_id}.question'.\n  Compound child fields: '{compound_id}.fields.{child_id}.question'.\n  Repeatable item template fields: '{parent_id}.item_template.{child_id}.question'.\n  Section/group titles: '{section_id}.title', '{section_id}.{group_id}.title'.\n  Sub-group titles inside a checkbox group: '{parent_id}.sub_groups.{sub_group_id}.title'.\n  Missing keys fall back to the inline string.\n\nNote: sub-field IDs (dosage, amount, consumption, nitrogen_content, etc.) are *scoped to their parent option's entry map* — they are not globally unique. The combined storage path '{parent_id}.{option_id}.{sub_id}' is unique."
+  },
+  "changelog": [
+    "v3.1.0 — Schema polish: (1) Synthetic wrapper IDs renamed to <parent>.options notation (CC-14_sources -> CC-14.options, etc. — 9 fields total). (2) Yes/No choice IDs normalised to letter-suffix convention (CC-13.yes/CC-13.no -> CC-13y/CC-13n; 12 fields). Branch keys updated to match. (3) i18n.key_convention now documents compound child paths and notes that sub-field IDs are option-scoped. Storage shape unchanged from v3.0.1 except for the renamed keys above; any test data with the old keys needs trivial migration.",
+    "v3.0.1 — CC-13c (emission value selector) changed from single_choice to dropdown to match Figma.",
+    "v3.0.0 — Major schema rewrite to match the latest spec. Adopted spec's hierarchical ID scheme (CC-01, CC-12c, CC-15b2a, etc.) replacing CC-NNN. Section 1 wrapped under compound question CC-01 'Smallholder profile details'. Section 2 reorganised: Immature/Mature precede the now-computed Total; added 'Year of reporting' (CC-10) and 'Product selection' (CC-12). Section 4: dropped 'Grid electricity' option (now Section 8 only). Section 5: many dropdown option changes; added '#NA' as first option to most; SOCr 'Soil management' fixed (was duplicating SOCA's input-to-soil). Section 6 + 7: data availability questions changed to Mandatory. Section 7 nitrogen: per-fertiliser dosage and N-content units (kg urea/year, kg N/kg urea, etc.). Section 9: tap water now m3/year, tree pots t/year, added Galvanized spouts. Section 10: per-fertiliser compound units (kgP2O5/year, etc.); active_ingredient unit auto-resolves between gr/kg and gr/L based on amount unit. Section 11: vehicle type is now a fixed dropdown (Large/Medium large/Medium/Small truck, Pick up); barge tracks dry rubber (was wet); tractor renamed 'Tractor with trailer'. New compound field type for grouping sub-fields under one numbered question (Q1 profile, Q9 date range). New default_when property for conditional default values (CC-13d gets 0.14 when emission choice is 'default'). Declaration page IDs prefixed DECL-* (separate ID space)."
+  ],
+  "sections": [
+    {
+      "id": "s1_general_data",
+      "title": "Section 1: General Data",
+      "groups": [
+        {
+          "id": "general_data",
+          "title": "General data",
+          "fields": [
+            {
+              "id": "CC-01",
+              "number": "1",
+              "question": "Smallholder profile details",
+              "type": "compound",
+              "is_mandatory": false,
+              "fields": [
+                {
+                  "id": "CC-01a",
+                  "question": "Company Name/Plot",
+                  "type": "text",
+                  "is_mandatory": true
+                },
+                {
+                  "id": "CC-01b",
+                  "question": "Geo-coordinates of plot",
+                  "type": "text",
+                  "is_mandatory": true,
+                  "hint": "e.g. latitude, longitude"
+                },
+                {
+                  "id": "CC-01c",
+                  "question": "Address",
+                  "type": "text_multiline",
+                  "is_mandatory": true
+                },
+                {
+                  "id": "CC-01d",
+                  "question": "Country",
+                  "type": "dropdown",
+                  "is_mandatory": true,
+                  "options_source": "countries"
+                },
+                {
+                  "id": "CC-01e",
+                  "question": "City",
+                  "type": "text",
+                  "is_mandatory": true,
+                  "row": "city_postal_row"
+                },
+                {
+                  "id": "CC-01f",
+                  "question": "Postal Code",
+                  "type": "integer",
+                  "is_mandatory": true,
+                  "row": "city_postal_row"
+                },
+                {
+                  "id": "CC-01g",
+                  "question": "Contact Person",
+                  "type": "text",
+                  "is_mandatory": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2_cultivation_data",
+      "title": "Section 2: Cultivation Data",
+      "groups": [
+        {
+          "id": "cultivation",
+          "title": "A. Cultivation",
+          "fields": [
+            {
+              "id": "CC-02",
+              "number": "2",
+              "question": "Rotation Period Average (lifespan)",
+              "type": "number",
+              "unit": "years",
+              "is_mandatory": true,
+              "min": 0
+            }
+          ]
+        },
+        {
+          "id": "cultivation_area_smallholders",
+          "title": "B. Cultivation Area Smallholders",
+          "fields": [
+            {
+              "id": "CC-03",
+              "number": "3",
+              "question": "Immature Area",
+              "type": "number",
+              "unit": "ha",
+              "is_mandatory": true,
+              "min": 0
+            },
+            {
+              "id": "CC-04",
+              "number": "4",
+              "question": "Mature Area",
+              "type": "number",
+              "unit": "ha",
+              "is_mandatory": true,
+              "min": 0
+            },
+            {
+              "id": "CC-05",
+              "number": "5",
+              "question": "Total Cultivation Area - Smallholders",
+              "type": "number",
+              "unit": "ha",
+              "is_mandatory": true,
+              "min": 0,
+              "computed": {
+                "expression": "sum",
+                "inputs": [
+                  "CC-03",
+                  "CC-04"
+                ]
+              },
+              "hint": "Auto-calculated from Immature + Mature areas"
+            },
+            {
+              "id": "CC-06",
+              "number": "6",
+              "question": "Number of smallholder rubber plots",
+              "type": "integer",
+              "is_mandatory": true,
+              "min": 0
+            },
+            {
+              "id": "CC-07",
+              "number": "7",
+              "question": "Average size of smallholder rubber plots",
+              "type": "number",
+              "unit": "ha",
+              "is_mandatory": true,
+              "min": 0
+            },
+            {
+              "id": "CC-08",
+              "number": "8",
+              "question": "New planted surface",
+              "type": "number",
+              "unit": "ha",
+              "is_mandatory": true,
+              "min": 0
+            }
+          ]
+        },
+        {
+          "id": "time_period",
+          "title": "C. Time Period of Data Input",
+          "fields": [
+            {
+              "id": "CC-09",
+              "number": "9",
+              "question": "Initial and End Date",
+              "type": "compound",
+              "is_mandatory": false,
+              "fields": [
+                {
+                  "id": "CC-09a",
+                  "question": "Initial Date",
+                  "type": "date",
+                  "format": "YYYY-MM-DD",
+                  "is_mandatory": true
+                },
+                {
+                  "id": "CC-09b",
+                  "question": "End Date",
+                  "type": "date",
+                  "format": "YYYY-MM-DD",
+                  "is_mandatory": true
+                }
+              ]
+            },
+            {
+              "id": "CC-10",
+              "number": "10",
+              "question": "Year of reporting",
+              "type": "year",
+              "is_mandatory": true
+            }
+          ]
+        },
+        {
+          "id": "output_main_product",
+          "title": "D. Output Main Product",
+          "fields": [
+            {
+              "id": "CC-11",
+              "number": "11",
+              "question": "Total yield of wet rubber from SHs",
+              "type": "number",
+              "unit": "t/year",
+              "is_mandatory": true,
+              "min": 0
+            }
+          ]
+        },
+        {
+          "id": "product_selection",
+          "title": "E. Product selection",
+          "fields": [
+            {
+              "id": "CC-12",
+              "number": "12",
+              "question": "Select the product to be assessed",
+              "type": "dropdown",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-12a",
+                  "label": "TSR-from latex"
+                },
+                {
+                  "id": "CC-12b",
+                  "label": "TSR-from cuplump"
+                },
+                {
+                  "id": "CC-12c",
+                  "label": "RSS"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3_seedlings_upstream",
+      "title": "Section 3: Seedlings/Upstream",
+      "groups": [
+        {
+          "id": "upstream_information",
+          "title": "Upstream Information",
+          "fields": [
+            {
+              "id": "CC-13",
+              "number": "13",
+              "question": "Are the data available for seedlings?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-13y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-13n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-13y": [
+                  {
+                    "id": "CC-13a",
+                    "question": "Rubber seedlings for new planted surface - External purchase",
+                    "type": "number",
+                    "unit": "seedlings/year",
+                    "is_mandatory": true,
+                    "min": 0
+                  },
+                  {
+                    "id": "CC-13b",
+                    "question": "Rubber seedlings for new planted surface - Own nursery",
+                    "type": "number",
+                    "unit": "seedlings/year",
+                    "is_mandatory": false,
+                    "min": 0
+                  },
+                  {
+                    "id": "CC-13c",
+                    "question": "Please select emission value for rubber seedlings from own nursery",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-13c1",
+                        "label": "Default Value - Total emissions per seedling"
+                      },
+                      {
+                        "id": "CC-13c2",
+                        "label": "New Value - Total emissions per seedling (if available)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-13d",
+                    "question": "Emission factor of one rubber seedling - Own nursery",
+                    "type": "number",
+                    "unit": "kgCO2eq/seedling",
+                    "is_mandatory": false,
+                    "min": 0,
+                    "default_when": {
+                      "field_id": "CC-13c",
+                      "equals": "CC-13c1",
+                      "value": 0.14,
+                      "read_only": true
+                    },
+                    "hint": "If default selected, auto-filled 0.14. If new value, input number."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4_stationary_energy",
+      "title": "Section 4: Stationary Energy",
+      "groups": [
+        {
+          "id": "stationary_energy_generation",
+          "title": "Stationary Energy Generation",
+          "fields": [
+            {
+              "id": "CC-14",
+              "number": "14",
+              "question": "Are data available for stationary energy?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-14y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-14n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-14y": [
+                  {
+                    "id": "CC-14.options",
+                    "question": "Tick only the boxes that are applicable and enter the consumption per year",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-14a",
+                        "label": "Diesel",
+                        "sub_questions": [
+                          {
+                            "id": "consumption",
+                            "question": "Consumption",
+                            "type": "number",
+                            "unit": "L/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-14b",
+                        "label": "Gasoline (petrol)",
+                        "sub_questions": [
+                          {
+                            "id": "consumption",
+                            "question": "Consumption",
+                            "type": "number",
+                            "unit": "L/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-14c",
+                        "label": "Solar energy",
+                        "sub_questions": [
+                          {
+                            "id": "consumption",
+                            "question": "Consumption",
+                            "type": "number",
+                            "unit": "kWh/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-14d",
+                        "label": "Waste wood",
+                        "sub_questions": [
+                          {
+                            "id": "consumption",
+                            "question": "Consumption",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-14e",
+                        "label": "Non-renewable wood",
+                        "sub_questions": [
+                          {
+                            "id": "consumption",
+                            "question": "Consumption",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5_land_use_change",
+      "title": "Section 5: Land Use Change",
+      "groups": [
+        {
+          "id": "luc_option_group",
+          "title": "Land Use Change (LUC)",
+          "fields": [
+            {
+              "id": "CC-15",
+              "number": "15",
+              "question": "Please choose a LUC option to account for emissions.",
+              "type": "dropdown",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-15a",
+                  "label": "Use default value for LUC emissions (when type and hectares of LUC are unknown)"
+                },
+                {
+                  "id": "CC-15b",
+                  "label": "Conduct individual calculation (when type and hectares of LUC are known)"
+                }
+              ],
+              "branches": {
+                "CC-15a": [
+                  {
+                    "id": "CC-15a1",
+                    "question": "Please indicate the proportion of the total cultivation area under smallholders that could have been subjected to LUC.",
+                    "type": "number",
+                    "unit": "%",
+                    "is_mandatory": false,
+                    "min": 0,
+                    "max": 100
+                  },
+                  {
+                    "id": "CC-15a2",
+                    "question": "Please justify here why a proportion of total cultivation area under smallholders is being considered.",
+                    "type": "text_multiline",
+                    "is_mandatory": false
+                  }
+                ],
+                "CC-15b": [
+                  {
+                    "id": "CC-15b1",
+                    "question": "Total area under LUC during this period",
+                    "type": "number",
+                    "unit": "ha",
+                    "is_mandatory": false,
+                    "min": 0
+                  },
+                  {
+                    "id": "CC-15b2",
+                    "question": "b. Climate Change",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b2a",
+                        "label": "Boreal, dry"
+                      },
+                      {
+                        "id": "CC-15b2b",
+                        "label": "Boreal, moist"
+                      },
+                      {
+                        "id": "CC-15b2c",
+                        "label": "Cold temperate, dry"
+                      },
+                      {
+                        "id": "CC-15b2d",
+                        "label": "Cold temperate, moist"
+                      },
+                      {
+                        "id": "CC-15b2e",
+                        "label": "Warm temperate, dry"
+                      },
+                      {
+                        "id": "CC-15b2f",
+                        "label": "Warm temperate, moist"
+                      },
+                      {
+                        "id": "CC-15b2g",
+                        "label": "Tropical, dry"
+                      },
+                      {
+                        "id": "CC-15b2h",
+                        "label": "Tropical, moist"
+                      },
+                      {
+                        "id": "CC-15b2i",
+                        "label": "Tropical, wet"
+                      },
+                      {
+                        "id": "CC-15b2j",
+                        "label": "Tropical, montane"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b3",
+                    "question": "c. Soil Type",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b3a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b3b",
+                        "label": "Organic"
+                      },
+                      {
+                        "id": "CC-15b3c",
+                        "label": "Sandy soils"
+                      },
+                      {
+                        "id": "CC-15b3d",
+                        "label": "Wetland soils"
+                      },
+                      {
+                        "id": "CC-15b3e",
+                        "label": "Volcanic soils"
+                      },
+                      {
+                        "id": "CC-15b3f",
+                        "label": "Spodic soils"
+                      },
+                      {
+                        "id": "CC-15b3g",
+                        "label": "High activity clay soils"
+                      },
+                      {
+                        "id": "CC-15b3h",
+                        "label": "Low activity clay soils"
+                      },
+                      {
+                        "id": "CC-15b3i",
+                        "label": "Other areas"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b4",
+                    "question": "d. Current Soil Management",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b4a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b4b",
+                        "label": "Full-tillage"
+                      },
+                      {
+                        "id": "CC-15b4c",
+                        "label": "Reduced tillage"
+                      },
+                      {
+                        "id": "CC-15b4d",
+                        "label": "No till"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b5",
+                    "question": "e. Current input to soil",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b5a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b5b",
+                        "label": "Low without manure"
+                      },
+                      {
+                        "id": "CC-15b5c",
+                        "label": "Medium"
+                      },
+                      {
+                        "id": "CC-15b5d",
+                        "label": "High with manure"
+                      },
+                      {
+                        "id": "CC-15b5e",
+                        "label": "High without manure"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b6",
+                    "question": "f. Reference vegetation type",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b6a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b6b",
+                        "label": "Cropland"
+                      },
+                      {
+                        "id": "CC-15b6c",
+                        "label": "Native forest (non-degraded)"
+                      },
+                      {
+                        "id": "CC-15b6d",
+                        "label": "Forest land - managed forest"
+                      },
+                      {
+                        "id": "CC-15b6e",
+                        "label": "Forest land - shifting cultivation - shorten fallow"
+                      },
+                      {
+                        "id": "CC-15b6f",
+                        "label": "Forest land - shifting cultivation - mature fallow"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b7",
+                    "question": "g. Ecological Forest Zone",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b7a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b7b",
+                        "label": "Not applicable (cropland)"
+                      },
+                      {
+                        "id": "CC-15b7c",
+                        "label": "Temperate oceanic forest"
+                      },
+                      {
+                        "id": "CC-15b7d",
+                        "label": "Temperate continental forest"
+                      },
+                      {
+                        "id": "CC-15b7e",
+                        "label": "Temperate mountain forest"
+                      },
+                      {
+                        "id": "CC-15b7f",
+                        "label": "Tropical rainforest"
+                      },
+                      {
+                        "id": "CC-15b7g",
+                        "label": "Tropical moist forest"
+                      },
+                      {
+                        "id": "CC-15b7h",
+                        "label": "Tropical dry forest"
+                      },
+                      {
+                        "id": "CC-15b7i",
+                        "label": "Tropical mountain forest"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b8",
+                    "question": "h. Age of Forest",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b8a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b8b",
+                        "label": "Not applicable (cropland)"
+                      },
+                      {
+                        "id": "CC-15b8c",
+                        "label": "More than 20 years"
+                      },
+                      {
+                        "id": "CC-15b8d",
+                        "label": "Less than 20 years"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b9",
+                    "question": "i. Soil management",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b9a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b9b",
+                        "label": "Full-tillage"
+                      },
+                      {
+                        "id": "CC-15b9c",
+                        "label": "Reduced tillage"
+                      },
+                      {
+                        "id": "CC-15b9d",
+                        "label": "No till"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CC-15b10",
+                    "question": "j. Input to soil",
+                    "type": "dropdown",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-15b10a",
+                        "label": "#NA"
+                      },
+                      {
+                        "id": "CC-15b10b",
+                        "label": "Low without manure"
+                      },
+                      {
+                        "id": "CC-15b10c",
+                        "label": "Medium"
+                      },
+                      {
+                        "id": "CC-15b10d",
+                        "label": "High with manure"
+                      },
+                      {
+                        "id": "CC-15b10e",
+                        "label": "High without manure"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s6_open_burning_biomass",
+      "title": "Section 6: Open Burning of Biomass",
+      "groups": [
+        {
+          "id": "open_burning",
+          "title": "Open burning of biomass or crop residues during replanting",
+          "fields": [
+            {
+              "id": "CC-16",
+              "number": "16",
+              "question": "Are data available for biomass?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-16y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-16n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-16y": [
+                  {
+                    "id": "CC-16a",
+                    "question": "Area of land subjected to fire in the year",
+                    "type": "number",
+                    "unit": "ha",
+                    "is_mandatory": false,
+                    "min": 0
+                  },
+                  {
+                    "id": "CC-16b",
+                    "question": "Amount of crop residue left for burning",
+                    "type": "number",
+                    "unit": "kg dry matter/ha",
+                    "is_mandatory": false,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s7_nitrogen_fertilisers",
+      "title": "Section 7: Nitrogen Fertilisers",
+      "groups": [
+        {
+          "id": "nitrogen_application",
+          "title": "Application of mineral nitrogen fertilizers (N2O emissions)",
+          "fields": [
+            {
+              "id": "CC-17",
+              "number": "17",
+              "question": "Are data available for nitrogen fertilisers?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-17y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-17n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-17y": [
+                  {
+                    "id": "CC-17.options",
+                    "question": "Tick the fertilisers that are applicable and specify the application dosage and nitrogen content.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "sub_groups": [
+                      {
+                        "id": "non_biogenic",
+                        "title": "Non-biogenic Sources"
+                      },
+                      {
+                        "id": "biogenic",
+                        "title": "Biogenic Sources"
+                      }
+                    ],
+                    "answer_choices": [
+                      {
+                        "id": "CC-17a",
+                        "label": "Urea",
+                        "sub_group": "non_biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg urea/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg urea",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17b",
+                        "label": "NPK-fertiliser",
+                        "sub_group": "non_biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg NPK/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg NPK",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17c",
+                        "label": "Mono Ammonium Phosphate",
+                        "sub_group": "non_biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg (NH₄)H₂PO₄/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg (NH₄)H₂PO₄",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17d",
+                        "label": "Ammonium Nitrate",
+                        "sub_group": "non_biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg NH4NO3/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg NH4NO3",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17e",
+                        "label": "Ammonium Sulfate",
+                        "sub_group": "non_biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg (NH₄)₂SO₄/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg (NH₄)₂SO₄",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17f",
+                        "label": "Applied quantity of liquid and solid manure",
+                        "sub_group": "biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg solid manure/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg solid manure",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-17g",
+                        "label": "Applied quantity of crop residues",
+                        "sub_group": "biogenic",
+                        "sub_questions": [
+                          {
+                            "id": "dosage",
+                            "question": "Application dosage",
+                            "type": "number",
+                            "unit": "kg crop residues/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "nitrogen_content",
+                            "question": "Nitrogen content",
+                            "type": "number",
+                            "unit": "kg N/kg crop residues",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s8_grid_electricity",
+      "title": "Section 8: Grid Electricity",
+      "groups": [
+        {
+          "id": "grid_electricity_cultivation_group",
+          "title": "Grid Electricity Consumption in Cultivation",
+          "fields": [
+            {
+              "id": "CC-18",
+              "number": "18",
+              "question": "Are data available for grid electricity?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-18y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-18n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-18y": [
+                  {
+                    "id": "CC-18a",
+                    "question": "Grid electricity consumption based on country",
+                    "type": "number",
+                    "unit": "kWh/year",
+                    "is_mandatory": true,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s9_material_acquisition",
+      "title": "Section 9: Material Acquisition",
+      "groups": [
+        {
+          "id": "material_acquisition",
+          "title": "Material Acquisition",
+          "fields": [
+            {
+              "id": "CC-19",
+              "number": "19",
+              "question": "Are data available for material acquisition?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-19y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-19n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-19y": [
+                  {
+                    "id": "CC-19.options",
+                    "question": "Tick only the boxes that are applicable and enter the amount used per year",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-19a",
+                        "label": "Plastic pallets (LDPE)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19b",
+                        "label": "Tap water",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "m3/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19c",
+                        "label": "Coconut fibres",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19d",
+                        "label": "Tree pots",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "t/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19e",
+                        "label": "Cups",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19f",
+                        "label": "Rainguards",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19g",
+                        "label": "Galvanized wire",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19h",
+                        "label": "Galvanized spouts",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19i",
+                        "label": "Silicone",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-19j",
+                        "label": "Formic acid",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10_other_fertilisers_pesticides",
+      "title": "Section 10: Other Fertilisers, Herbicides, Fungicides, Insecticides, Plant Growth Regulators",
+      "groups": [
+        {
+          "id": "other_fertilisers",
+          "title": "A. Consumption of Other Fertilisers",
+          "fields": [
+            {
+              "id": "CC-20",
+              "number": "20",
+              "question": "Do you apply fertilisers?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-20y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-20n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-20y": [
+                  {
+                    "id": "CC-20.options",
+                    "question": "Tick the fertilisers used and enter amount per year.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-20a",
+                        "label": "Rockphosphate (Phosphorus Oxide)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgP2O5/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20b",
+                        "label": "Potassium chloride (Muriate of Potash, MoP)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgMoP/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20c",
+                        "label": "Lime (CaO)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgCaO/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20d",
+                        "label": "MgO-fertilizer",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgMgO/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20e",
+                        "label": "Dolomitic limestone (Dolomite)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgCaMg(CO3)2/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20f",
+                        "label": "Hydrated lime",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kgCa(OH)2/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20g",
+                        "label": "Calcium nitrate",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg Ca(NO3)2/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20h",
+                        "label": "Triple Super Phosphate",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg Ca(H2PO4)2/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20i",
+                        "label": "Di Ammonium Phosphate",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg (NH4)(H2PO4)/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-20j",
+                        "label": "Kieserite",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit": "kg MgSO4·H2O/year",
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "herbicides",
+          "title": "B. Consumption of Herbicides",
+          "fields": [
+            {
+              "id": "CC-21",
+              "number": "21",
+              "question": "Do you apply herbicides?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-21y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-21n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-21y": [
+                  {
+                    "id": "CC-21.options",
+                    "question": "Tick the herbicides used and enter details per year.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-21a",
+                        "label": "Glyphosate (Isopropylamine Salt)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21b",
+                        "label": "Diuron (DCMU)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21c",
+                        "label": "Haloxyfop-Methyl",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21d",
+                        "label": "2,4 D",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21e",
+                        "label": "Metsulforon Methyl",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21f",
+                        "label": "Haloxyfop Butyl",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21g",
+                        "label": "Triclopyr",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21h",
+                        "label": "Glufosinate ammonium",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21i",
+                        "label": "MSMA (Monosodium methyl arsenate)",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21j",
+                        "label": "Fosamine-ammonium",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21k",
+                        "label": "Fluroxypyr",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-21l",
+                        "label": "Oxyfluorfen",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fungicides",
+          "title": "C. Consumption of Fungicides",
+          "fields": [
+            {
+              "id": "CC-22",
+              "number": "22",
+              "question": "Do you apply fungicides?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-22y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-22n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-22y": [
+                  {
+                    "id": "CC-22.options",
+                    "question": "Tick the fungicides used and enter details per year.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-22a",
+                        "label": "Maneb",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22b",
+                        "label": "Triadimenol",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22c",
+                        "label": "Cyproconazol",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22d",
+                        "label": "Forestyl-Al",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22e",
+                        "label": "Validamycin",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22f",
+                        "label": "Folpel",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22g",
+                        "label": "Hexaconazole",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22h",
+                        "label": "Propiconazole",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22i",
+                        "label": "Copper Oxychloride",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22j",
+                        "label": "Captan",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22k",
+                        "label": "Triadimefon",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22l",
+                        "label": "Azoxystrobin",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22m",
+                        "label": "Pyraclostrobin",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22n",
+                        "label": "Fenpropimorph",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22o",
+                        "label": "Difenicozanol",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22p",
+                        "label": "Carbendazim",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22q",
+                        "label": "Thiophanate Methyl",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22r",
+                        "label": "Chlorothalonil",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-22s",
+                        "label": "Mancozeb",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "insecticides",
+          "title": "D. Consumption of Insecticides",
+          "fields": [
+            {
+              "id": "CC-23",
+              "number": "23",
+              "question": "Do you apply insecticides?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-23y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-23n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-23y": [
+                  {
+                    "id": "CC-23.options",
+                    "question": "Tick the insecticides used and enter details per year.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-23a",
+                        "label": "Achepate",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "plant_growth_regulators",
+          "title": "E. Consumption of Plant Growth Regulators",
+          "fields": [
+            {
+              "id": "CC-24",
+              "number": "24",
+              "question": "Do you apply plant growth regulators?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-24y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-24n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-24y": [
+                  {
+                    "id": "CC-24.options",
+                    "question": "Tick the plant growth regulators used and enter details per year.",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": false,
+                    "answer_choices": [
+                      {
+                        "id": "CC-24a",
+                        "label": "Ethephon",
+                        "sub_questions": [
+                          {
+                            "id": "amount",
+                            "question": "Amount",
+                            "type": "number",
+                            "unit_selectable": true,
+                            "unit_options": [
+                              "kg/year",
+                              "L/year"
+                            ],
+                            "is_mandatory": true,
+                            "min": 0
+                          },
+                          {
+                            "id": "active_ingredient",
+                            "question": "Active ingredient",
+                            "type": "number",
+                            "unit_computed": {
+                              "from_sibling": "amount.unit",
+                              "rules": {
+                                "kg/year": "gr/kg product",
+                                "L/year": "gr/L product"
+                              },
+                              "fallback": "gr/kg product"
+                            },
+                            "is_mandatory": true,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11_transportation",
+      "title": "Section 11: Transportation",
+      "groups": [
+        {
+          "id": "transportation_non_biogenic",
+          "title": "Transportation (Non-biogenic sources)",
+          "fields": [
+            {
+              "id": "CC-25",
+              "number": "25",
+              "question": "Are data available for transportation?",
+              "type": "single_choice",
+              "is_mandatory": true,
+              "answer_choices": [
+                {
+                  "id": "CC-25y",
+                  "label": "Yes"
+                },
+                {
+                  "id": "CC-25n",
+                  "label": "No"
+                }
+              ],
+              "branches": {
+                "CC-25y": [
+                  {
+                    "id": "CC-25.options",
+                    "question": "Select type of transport mode. (Tick the options below)",
+                    "type": "checkbox_group_with_inputs",
+                    "is_mandatory": true,
+                    "answer_choices": [
+                      {
+                        "id": "CC-25a",
+                        "label": "Vehicle (truck, pickup, etc)",
+                        "sub_questions": [
+                          {
+                            "id": "vehicle_list",
+                            "question": "Vehicle",
+                            "type": "repeatable_group",
+                            "is_mandatory": false,
+                            "min_items": 1,
+                            "item_template": {
+                              "fields": [
+                                {
+                                  "id": "vehicle_type",
+                                  "question": "Select type of transport",
+                                  "type": "dropdown",
+                                  "is_mandatory": true,
+                                  "answer_choices": [
+                                    {
+                                      "id": "CC-25a-large_truck",
+                                      "label": "Large truck (30 tons)"
+                                    },
+                                    {
+                                      "id": "CC-25a-medium_large_truck",
+                                      "label": "Medium large truck (20 tons)"
+                                    },
+                                    {
+                                      "id": "CC-25a-medium_truck",
+                                      "label": "Medium truck (10 tons)"
+                                    },
+                                    {
+                                      "id": "CC-25a-small_truck",
+                                      "label": "Small truck (5 tons)"
+                                    },
+                                    {
+                                      "id": "CC-25a-pickup",
+                                      "label": "Pick up (Up to 100 kg)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "wet_rubber_transported",
+                                  "question": "Total quantity of wet rubber transported",
+                                  "type": "number",
+                                  "unit": "t/year",
+                                  "is_mandatory": false,
+                                  "min": 0
+                                },
+                                {
+                                  "id": "real_avg_load",
+                                  "question": "Real average load of transport mean",
+                                  "type": "number",
+                                  "unit": "t/transport mean",
+                                  "is_mandatory": false,
+                                  "min": 0
+                                },
+                                {
+                                  "id": "avg_distance_loaded",
+                                  "question": "Average distance loaded",
+                                  "type": "number",
+                                  "unit": "km",
+                                  "is_mandatory": false,
+                                  "min": 0
+                                },
+                                {
+                                  "id": "avg_distance_empty",
+                                  "question": "Average distance empty",
+                                  "type": "number",
+                                  "unit": "km",
+                                  "is_mandatory": false,
+                                  "min": 0
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-25b",
+                        "label": "Barge",
+                        "sub_questions": [
+                          {
+                            "id": "dry_rubber_transported",
+                            "question": "Total quantity of dry rubber transported",
+                            "type": "number",
+                            "unit": "t/year",
+                            "is_mandatory": false,
+                            "min": 0
+                          },
+                          {
+                            "id": "total_distance",
+                            "question": "Total distance",
+                            "type": "number",
+                            "unit": "km",
+                            "is_mandatory": false,
+                            "min": 0
+                          }
+                        ]
+                      },
+                      {
+                        "id": "CC-25c",
+                        "label": "Tractor with trailer",
+                        "sub_questions": [
+                          {
+                            "id": "wet_rubber_transported",
+                            "question": "Total quantity of wet rubber transported",
+                            "type": "number",
+                            "unit": "t/year",
+                            "is_mandatory": false,
+                            "min": 0
+                          },
+                          {
+                            "id": "fuel_consumption",
+                            "question": "Fuel consumption",
+                            "type": "number",
+                            "unit": "L/hour",
+                            "is_mandatory": false,
+                            "min": 0
+                          },
+                          {
+                            "id": "hours_of_trip",
+                            "question": "Hours of the trip",
+                            "type": "number",
+                            "unit": "hours/year",
+                            "is_mandatory": false,
+                            "min": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "declaration_page",
+      "title": "Declaration Page",
+      "groups": [
+        {
+          "id": "farmer_profile",
+          "title": "Farmer Profile",
+          "fields": [
+            {
+              "id": "DECL-01",
+              "question": "Farmer's signature and name",
+              "type": "text",
+              "is_mandatory": true,
+              "hint": "Name"
+            }
+          ]
+        },
+        {
+          "id": "date_of_survey",
+          "title": "Date of Survey",
+          "fields": [
+            {
+              "id": "DECL-02",
+              "question": "Date",
+              "type": "date",
+              "format": "YYYY-MM-DD",
+              "is_mandatory": true
+            }
+          ]
+        },
+        {
+          "id": "enumerator_profile",
+          "title": "Enumerator Profile",
+          "fields": [
+            {
+              "id": "DECL-03",
+              "question": "Raw Material team's / Field team signature and name",
+              "type": "text",
+              "is_mandatory": true,
+              "hint": "Name"
+            }
+          ]
+        },
+        {
+          "id": "amendment_reason",
+          "title": null,
+          "visible_when": {
+            "field_id": "_is_amendment",
+            "op": "equals",
+            "value": true
+          },
+          "fields": [
+            {
+              "id": "DECL-04",
+              "question": "Reason for amendment",
+              "type": "text_multiline",
+              "is_mandatory": true,
+              "hint": "Reason"
+            }
+          ]
+        },
+        {
+          "id": "nda",
+          "title": "Non-Disclosure Agreement",
+          "fields": [
+            {
+              "id": "DECL-05",
+              "question": "I hereby declare that all the information provided in this information sheet is true and accurate to the best of my knowledge and belief. I agree to give my consent to use any information collected during the mapping of my plots of land and the completion of surveys through the Agritrace application. I hereby undertake not to pursue claims, seek compensation, or initiate legal proceedings related to the use of any information collected through Agritrace based on this agreement. This agreement remains valid from the date of my consent and continues until the time of withdrawal. I understand that this information may contain personal data and that I can withdraw my agreement at any point in time by giving written notice via email to info@agridence.com",
+              "type": "checkbox",
+              "is_mandatory": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
